@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="SplatTether tightly couples 3D Gaussian Splatting map localization with visual-inertial odometry using learned correspondence uncertainty.">
+  <meta property="og:title" content="SplatTether: Tightly Coupled Visual-Inertial Localization with 3D Gaussian Splatting Maps via Learned Correspondence Uncertainty">
+  <meta property="og:description" content="Uncertainty-weighted map correspondences suppress drift while visual-inertial odometry maintains pose estimation when map matching is insufficient.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/scenes/inhouse/room1_01.webp">
+  <title>SplatTether: Tightly Coupled Visual-Inertial Localization with 3D Gaussian Splatting Maps via Learned Correspondence Uncertainty</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="./project-page-9f3c.css">
+</head>
+
+<body id="top">
+  <main class="page">
+    <header class="paper-header">
+      <h1><span class="title-line"><strong>SplatTether</strong>: Tightly Coupled Visual-Inertial Localization</span>
+        <span class="title-line">with 3D Gaussian Splatting Maps via Learned Correspondence Uncertainty</span></h1>
+      <p class="authors">
+        <span class="author-row"><span class="author"><a href="https://taisei-ando.github.io/en/">Taisei Ando</a><sup>1, 2</sup>,</span> <span class="author"><a href="https://staff.aist.go.jp/k.koide/">Kenji Koide</a><sup>1</sup>,</span>
+          <span class="author"><a href="https://jglobal.jst.go.jp/en/detail?JGLOBAL_ID=202501016934048403">Taku Okawara</a><sup>1</sup>,</span> <span class="author"><a href="https://mizuhoaoki.com/">Mizuho Aoki</a><sup>1</sup>,</span></span>
+        <span class="author-row"><span class="author"><a href="https://staff.aist.go.jp/aoki.takanose/">Aoki Takanose</a><sup>1</sup>,</span> <span class="author"><a href="https://staff.aist.go.jp/shuji.oishi/">Shuji Oishi</a><sup>1</sup>,</span>
+          <span class="author"><a href="https://jglobal.jst.go.jp/en/detail?JGLOBAL_ID=201001045132732623">Masashi Yokozuka</a><sup>1</sup>,</span> <span class="author"><a href="https://www.robot.t.u-tokyo.ac.jp/~yamashita/">Atsushi Yamashita</a><sup>2</sup></span></span>
+      </p>
+      <p class="affiliations"><span><sup>1</sup> National Institute of Advanced Industrial Science and Technology (AIST)</span>
+        <span><sup>2</sup> The University of Tokyo (UTokyo)</span></p>
+      <nav class="publication-links" aria-label="Project resources">
+        <a href="https://arxiv.org/abs/2611.35452">
+          <svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 3 14 18M19 3l-6 8M11 13l-6 8M8 3l11 15"/>
+          </svg>
+          <span>arXiv</span>
+        </a>
+        <a href="https://arxiv.org/pdf/2611.35452">
+          <svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z"/>
+            <path d="M14 3v5h5M9 12h6M9 16h6"/>
+          </svg>
+          <span>Paper</span>
+        </a>
+        <a href="assets/video.mp4">
+          <svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m10 8 6 4-6 4Z"/>
+          </svg>
+          <span>Video</span>
+        </a>
+      </nav>
+    </header>
+
+    <figure class="teaser" id="video">
+      <video controls muted playsinline preload="auto" poster="assets/demo.webp"
+        width="1920" height="1080" aria-label="SplatTether demonstration">
+        <source src="assets/demo.mp4" type="video/mp4">
+        <a href="assets/demo.mp4">Download the SplatTether demo</a>.
+      </video>
+    </figure>
+    <script src="assets/demo.js"></script>
+
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <p>We propose <strong>SplatTether</strong>, which tightly couples localization in a prebuilt 3D Gaussian Splatting (3DGS) map with local motion
+        estimation using visual-inertial odometry (VIO). Our method jointly optimizes sliding-window states using a factor
+        graph that combines 2D-3D reprojection factors derived from the 3DGS map with visual and inertial factors. This
+        tight coupling maintains pose estimation using VIO when map correspondences are insufficient and suppresses
+        drift using map constraints when they are available. To account for varying uncertainty across map
+        correspondences, we train a model to predict positional covariances for keypoints in rendered images. We propagate
+        these covariances to weight each reprojection factor according to the uncertainty of the corresponding map
+        observation. Experiments demonstrate that integrating 3DGS map observations with VIO reduces drift, while tight
+        coupling and learned correspondence uncertainty improve accuracy.</p>
+    </section>
+
+    <section id="method">
+      <h2>Method Overview</h2>
+      <p>SplatTether forms 2D-3D correspondences by matching observed images to views rendered from a fixed 3DGS map.
+        Learned keypoint uncertainty weights the map reprojection factors. These factors join visual and inertial
+        factors in a common sliding-window optimization, constraining drift while VIO maintains pose estimation
+        when map correspondences are insufficient.</p>
+      <figure>
+        <img src="assets/method.svg"
+          alt="Method overview: KLT tracking and IMU preintegration combine with uncertainty-weighted 3DGS map correspondences in a common sliding-window factor graph."
+          width="2320" height="1162" loading="lazy">
+      </figure>
+    </section>
+
+    <section id="trajectory-comparisons">
+      <h2>Trajectory Comparisons</h2>
+      <div class="scene-demo">
+        <div class="scene-toolbar">
+          <h3>In-house</h3>
+          <label class="scene-control">Sequence
+            <select aria-label="In-house sequence">
+              <option value="assets/scenes/inhouse/room1_01.mp4" data-trajectory="assets/trajectories/inhouse/room1_01.mp4">Room Easy</option>
+              <option value="assets/scenes/inhouse/room1_02.mp4" data-trajectory="assets/trajectories/inhouse/room1_02.mp4">Room Hard</option>
+              <option value="assets/scenes/inhouse/corridor1_01.mp4" data-trajectory="assets/trajectories/inhouse/corridor1_01.mp4">Corridor Easy</option>
+              <option value="assets/scenes/inhouse/corridor1_02.mp4" data-trajectory="assets/trajectories/inhouse/corridor1_02.mp4">Corridor Hard</option>
+              <option value="assets/scenes/inhouse/parking1_01_redacted.mp4" data-trajectory="assets/trajectories/inhouse/parking1_01.mp4">Parking Easy</option>
+              <option value="assets/scenes/inhouse/parking1_02_redacted.mp4" data-trajectory="assets/trajectories/inhouse/parking1_02.mp4">Parking Hard</option>
+            </select>
+          </label>
+        </div>
+        <div class="scene-player">
+          <figure class="scene-panel">
+            <video class="scene-video" controls controlslist="nofullscreen" muted playsinline preload="none" width="640" height="320"
+              src="assets/scenes/inhouse/room1_01.mp4" poster="assets/scenes/inhouse/room1_01.webp"
+              aria-label="In-house camera: Room Easy">
+              <a href="assets/scenes/inhouse/room1_01.mp4">Download the selected camera video</a>.
+            </video>
+            <p class="scene-note" hidden>License plates in Parking videos are blurred for privacy.</p>
+          </figure>
+          <figure class="scene-panel">
+            <video class="trajectory-video" muted playsinline preload="metadata" width="1920" height="800"
+              src="assets/trajectories/inhouse/room1_01.mp4" aria-label="In-house trajectories: Room Easy">
+              <a href="assets/trajectories/inhouse/room1_01.mp4">Download the selected trajectory video</a>.
+            </video>
+            <p class="trajectory-coming-soon" role="status" hidden>Coming Soon</p>
+          </figure>
+        </div>
+        <p class="scene-error" role="status" hidden>Video could not be loaded. Please select another sequence.</p>
+      </div>
+      <div class="scene-demo">
+        <div class="scene-toolbar">
+          <h3>ScanNet</h3>
+          <label class="scene-control">Sequence
+            <select aria-label="ScanNet sequence">
+              <option value="assets/scenes/scannet/scene0000_01.mp4">Scene 0000</option>
+              <option value="assets/scenes/scannet/scene0059_01.mp4" data-trajectory="assets/trajectories/scannet/scene0059_01.mp4" selected>Scene 0059</option>
+              <option value="assets/scenes/scannet/scene0106_01.mp4">Scene 0106</option>
+              <option value="assets/scenes/scannet/scene0169_01.mp4">Scene 0169</option>
+              <option value="assets/scenes/scannet/scene0181_01.mp4">Scene 0181</option>
+              <option value="assets/scenes/scannet/scene0207_01.mp4">Scene 0207</option>
+            </select>
+          </label>
+        </div>
+        <div class="scene-player">
+          <figure class="scene-panel">
+            <video class="scene-video" controls controlslist="nofullscreen" muted playsinline preload="none" width="608" height="448"
+              src="assets/scenes/scannet/scene0059_01.mp4" poster="assets/scenes/scannet/scene0059_01.webp"
+              aria-label="ScanNet camera: Scene 0059">
+              <a href="assets/scenes/scannet/scene0059_01.mp4">Download the selected camera video</a>.
+            </video>
+          </figure>
+          <figure class="scene-panel">
+            <video class="trajectory-video" muted playsinline preload="metadata" width="1920" height="800"
+              src="assets/trajectories/scannet/scene0059_01.mp4" aria-label="ScanNet trajectories: Scene 0059">
+              <a href="assets/trajectories/scannet/scene0059_01.mp4">Download the selected trajectory video</a>.
+            </video>
+            <p class="trajectory-coming-soon" role="status" hidden>Coming Soon</p>
+          </figure>
+        </div>
+        <p class="scene-error" role="status" hidden>Video could not be loaded. Please select another sequence.</p>
+      </div>
+    </section>
+    <script src="assets/scene-videos.js"></script>
+
+    <section id="citation">
+      <h2>Citation</h2>
+      <pre><code>@misc{ando2026splattether,
+  title = {{SplatTether}: Tightly Coupled Visual-Inertial Localization with {3D Gaussian Splatting} Maps via Learned Correspondence Uncertainty},
+  author = {Taisei Ando and Kenji Koide and Taku Okawara and Mizuho Aoki and Aoki Takanose and Shuji Oishi and Masashi Yokozuka and Atsushi Yamashita},
+  year = {2026},
+  eprint = {2611.35452},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2611.35452},
+}</code></pre>
+    </section>
+    <section id="acknowledgements">
+      <h2>Acknowledgements</h2>
+      <p>This work was conducted by the National Institute of Advanced Industrial
+        Science and Technology (AIST) as part of FRONTia, the Multimodal Foundation
+        Model Development Project for AI Robots and Physical AI launched by the
+        Ministry of Economy, Trade and Industry (METI) in partnership with the New
+        Energy and Industrial Technology Development Organization (NEDO).</p>
+    </section>
+  </main>
+</body>
+
+</html>
